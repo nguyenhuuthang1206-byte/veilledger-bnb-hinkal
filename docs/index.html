@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeilLedger — Policy-Gated Hinkal Settlement Desk on BNB Chain</title>
+  <meta name="description" content="Policy-gated confidential treasury and AI agent settlement desk on BNB Smart Chain (#56), built with Hinkal Protocol contracts and @hinkal/mcp.">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="./logo.svg" alt="VeilLedger" class="brand-logo" width="32" height="32">
+        <div>
+          <span class="brand-name">VeilLedger</span>
+          <span class="brand-tag">BNB Smart Chain #56 · Hinkal Protocol</span>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill pill-neutral" id="nav-block-pill">BSC Block: syncing...</span>
+        <a href="#mcp-setup" class="btn btn-ghost">MCP Setup</a>
+        <a href="https://github.com/nguyenhuuthang1206-byte/veilledger-bnb-hinkal" target="_blank" rel="noopener" class="btn btn-primary">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero-strip">
+      <div class="hero-left">
+        <p class="eyebrow">Confidential Treasury &amp; Agent Guardrails</p>
+        <h1>Policy-Gated Hinkal Settlement Desk</h1>
+        <p class="hero-sub">
+          Validate AI agent and DAO shielded transactions on BNB Chain before dispatching to <code>@hinkal/mcp</code>, then export redacted SHA-256 audit receipts.
+        </p>
+      </div>
+      <div class="hero-facts" aria-label="Verified live metrics">
+        <div class="fact-item">
+          <span class="fact-value" id="metric-contracts">4/4</span>
+          <span class="fact-label">BSC Mainnet Contracts</span>
+        </div>
+        <div class="fact-item">
+          <span class="fact-value" id="metric-tools">36</span>
+          <span class="fact-label">@hinkal/mcp v0.0.8 Tools</span>
+        </div>
+        <div class="fact-item">
+          <span class="fact-value" id="metric-gas">--</span>
+          <span class="fact-label">Live BSC Gas (Gwei)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-grid" aria-label="Settlement composer and live on-chain proof">
+      <!-- LEFT 65%: Interactive Shielded Settlement & Policy Composer -->
+      <div class="panel composer-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Shielded Settlement Composer</h2>
+            <p class="panel-desc">Choose a Hinkal MCP flow, adjust treasury caps, and inspect the exact JSON-RPC payload.</p>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="btn btn-sm btn-ghost" data-preset="payroll">Payroll Batch</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-preset="x402">x402 Private API</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-preset="blocked">Test Blocklist</button>
+          </div>
+        </div>
+
+        <div class="action-tabs" role="tablist" aria-label="Hinkal shielded flows">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-action="deposit">Deposit</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-action="private_transfer">Private Transfer</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-action="private_send">Batch Private Send</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-action="withdraw">Withdraw</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-action="private_swap">Private Swap</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-action="complete_x402_request">x402 API Pay</button>
+        </div>
+
+        <form id="composer-form" class="composer-form" novalidate>
+          <div class="form-row two-col">
+            <label class="field">
+              <span>BEP-20 Token</span>
+              <select id="input-token">
+                <option value="USDT">USDT (0x55d3...7955)</option>
+                <option value="USDC">USDC (0x8AC7...580d)</option>
+                <option value="WBNB">WBNB (0xbb4C...095c)</option>
+                <option value="FDUSD">FDUSD (0xc5f0...6409)</option>
+              </select>
+            </label>
+            <label class="field" id="field-amount">
+              <span id="label-amount">Amount</span>
+              <input type="number" id="input-amount" value="500" min="0" step="any">
+            </label>
+          </div>
+
+          <div class="form-row" id="row-to-address" hidden>
+            <label class="field">
+              <span>Destination EVM Address (BSC)</span>
+              <input type="text" id="input-to-address" value="0xF09230db86A38e6fA8bB47e4736E6370Cfd0e064" placeholder="0x...">
+            </label>
+          </div>
+
+          <div class="form-row" id="row-recipient" hidden>
+            <label class="field">
+              <span>Hinkal Shielded Recipient</span>
+              <input type="text" id="input-recipient" value="hinkal_shielded_bsc_0x9a4f8b21c6e7d3a0" placeholder="Hinkal shielded key or address">
+            </label>
+          </div>
+
+          <div class="form-row" id="row-batch" hidden>
+            <label class="field">
+              <span>Batch Recipients (one per line: <code>0xAddress, amount</code>)</span>
+              <textarea id="input-batch" rows="3">0xF09230db86A38e6fA8bB47e4736E6370Cfd0e064, 420
+0x7cb60446d7635C68EDf1c568cac74A1f98c1Cfa4, 380</textarea>
+            </label>
+          </div>
+
+          <div class="form-row two-col" id="row-swap" hidden>
+            <label class="field">
+              <span>Swap To Token</span>
+              <select id="input-to-token">
+                <option value="USDC">USDC</option>
+                <option value="USDT">USDT</option>
+                <option value="WBNB">WBNB</option>
+                <option value="FDUSD">FDUSD</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Max Slippage (%)</span>
+              <input type="number" id="input-slippage" value="0.5" min="0.1" max="5" step="0.1">
+            </label>
+          </div>
+
+          <div class="form-row two-col" id="row-x402" hidden>
+            <label class="field">
+              <span>402-Gated HTTPS Endpoint</span>
+              <input type="url" id="input-x402-url" value="https://api.example.com/v1/bsc-orderflow">
+            </label>
+            <label class="field">
+              <span>Funding Source</span>
+              <select id="input-x402-source">
+                <option value="private">private (unlinkable temp wallet)</option>
+                <option value="public">public (standard wallet, non-private)</option>
+              </select>
+            </label>
+          </div>
+
+          <details class="policy-drawer">
+            <summary>Treasury Policy Guardrails (Cap: <span id="summary-cap">$2,500</span> · 24h: <span id="summary-daily">$10,000</span>)</summary>
+            <div class="form-row three-col drawer-grid">
+              <label class="field">
+                <span>Per-Tx Cap (USD)</span>
+                <input type="number" id="policy-per-tx" value="2500" min="10" step="50">
+              </label>
+              <label class="field">
+                <span>24h Daily Cap (USD)</span>
+                <input type="number" id="policy-daily" value="10000" min="100" step="100">
+              </label>
+              <label class="field">
+                <span>Dual-Approval Threshold (USD)</span>
+                <input type="number" id="policy-escalate" value="1800" min="10" step="50">
+              </label>
+            </div>
+          </details>
+        </form>
+
+        <!-- Deterministic Policy Verdict -->
+        <div class="verdict-box" id="verdict-box" data-status="PASS">
+          <div class="verdict-top">
+            <div class="verdict-status-wrap">
+              <span class="status-badge" id="verdict-badge">PASS</span>
+              <strong id="verdict-title">Policy Approved — Ready for @hinkal/mcp Dispatch</strong>
+            </div>
+            <span class="mono-sm" id="verdict-flow">Public -&gt; Private</span>
+          </div>
+          <ul class="verdict-list" id="verdict-reasons"></ul>
+          <div class="cost-strip">
+            <div><span class="cost-k">Order Value</span><strong class="num" id="cost-usd">$500.00</strong></div>
+            <div><span class="cost-k">Hinkal Fee</span><strong class="num" id="cost-fee">$0.0000 (0 bps)</strong></div>
+            <div><span class="cost-k">Est. BSC Gas</span><strong class="num" id="cost-gas">$0.0085</strong></div>
+            <div><span class="cost-k">Total Overhead</span><strong class="num" id="cost-total">$0.0085</strong></div>
+          </div>
+        </div>
+
+        <!-- Generated @hinkal/mcp Payload + Actions -->
+        <div class="payload-wrap">
+          <div class="payload-head">
+            <span class="mono-sm">Guarded @hinkal/mcp JSON-RPC Payload</span>
+            <div class="payload-actions">
+              <select id="input-scope" class="scope-select" aria-label="Auditor disclosure scope">
+                <option value="redacted_compliance">Redacted Compliance Receipt</option>
+                <option value="full_view_key">Full View-Key Receipt</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-copy-payload">Copy JSON-RPC</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-log-receipt">Record Audit Receipt</button>
+            </div>
+          </div>
+          <pre class="code-block" id="mcp-payload-out"></pre>
+        </div>
+      </div>
+
+      <!-- RIGHT 35%: Live BNB Chain On-Chain Proof Panel -->
+      <aside class="panel proof-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Live BNB Chain Proof</h2>
+            <p class="panel-desc">Direct browser JSON-RPC verification against BNB Smart Chain Mainnet.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-refresh-rpc">Re-verify</button>
+        </div>
+
+        <div class="rpc-meta">
+          <div class="rpc-row">
+            <span>RPC Endpoint</span>
+            <code id="rpc-endpoint">bsc-dataseed.binance.org</code>
+          </div>
+          <div class="rpc-row">
+            <span>Head Block</span>
+            <strong class="num" id="rpc-block">Loading...</strong>
+          </div>
+          <div class="rpc-row">
+            <span>@hinkal/mcp Probe</span>
+            <span class="status-inline status-pass" id="mcp-probe-status">v0.0.8 · 36 tools · API ON</span>
+          </div>
+          <div class="rpc-row">
+            <span>Last Checked</span>
+            <span class="mono-sm" id="rpc-timestamp">--</span>
+          </div>
+        </div>
+
+        <h3 class="subhead">Hinkal Contracts on BSC (#56)</h3>
+        <div class="contract-list" id="contract-list">
+          <!-- Populated by app.js -->
+        </div>
+
+        <div class="proof-foot">
+          <p>Bytecode sizes are fetched live via <code>eth_getCode</code> on chain ID 56. Click any contract to inspect on BscScan.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Architecture Strip -->
+    <section class="panel arch-panel">
+      <div class="panel-head">
+        <h2>End-to-End Privacy &amp; Guardrail Flow</h2>
+        <span class="mono-sm">Zero custody · Deterministic pre-dispatch checks · Groth16 shielded settlement</span>
+      </div>
+      <div class="arch-flow">
+        <div class="arch-step">
+          <span class="step-num">01</span>
+          <h3>Agent / Treasury</h3>
+          <p>Proposes deposit, private send, swap, or x402 API payout on BSC.</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">-&gt;</div>
+        <div class="arch-step">
+          <span class="step-num">02</span>
+          <h3>VeilLedger Policy Gate</h3>
+          <p>Enforces per-tx cap, 24h cap, BEP-20 allowlist, and blocklist check.</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">-&gt;</div>
+        <div class="arch-step">
+          <span class="step-num">03</span>
+          <h3>@hinkal/mcp v0.0.8</h3>
+          <p>Executes stdio JSON-RPC tool call and generates ZK proof via enclave.</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">-&gt;</div>
+        <div class="arch-step">
+          <span class="step-num">04</span>
+          <h3>Hinkal.sol (BSC #56)</h3>
+          <p>Settles shielded UTXO on-chain; VeilLedger emits SHA-256 receipt.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selective Disclosure Audit Ledger -->
+    <section class="panel ledger-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Selective Disclosure Audit Ledger</h2>
+          <p class="panel-desc">Verifiable SHA-256 commitments for DAO compliance without exposing shielded counterparties publicly.</p>
+        </div>
+        <div class="payload-actions">
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-export-csv">Export CSV</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-export-json">Export JSON</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Receipt</th>
+              <th>Action</th>
+              <th>Status</th>
+              <th>Counterparty (Scope)</th>
+              <th class="num">Amount</th>
+              <th class="num">USD Value</th>
+              <th>SHA-256 Commitment</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Ready-to-Paste MCP Setup -->
+    <section class="panel mcp-panel" id="mcp-setup">
+      <div class="panel-head">
+        <div>
+          <h2>Connect @hinkal/mcp to Any Agent Client</h2>
+          <p class="panel-desc">Run Hinkal's official MCP server alongside VeilLedger's CLI policy gate (`npm run policy:check`).</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-copy-config">Copy MCP Config</button>
+      </div>
+      <pre class="code-block" id="mcp-config-snippet">{
+  "mcpServers": {
+    "hinkal": {
+      "command": "npx",
+      "args": ["-y", "@hinkal/mcp@0.0.8"]
+    }
+  }
+}</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>VeilLedger · Built for BNB Chain Privacy Hackathon (Hinkal Track)</span>
+      <span>Chain ID 56 · MIT License · Live Proof: <a href="./live-proof.json" target="_blank" rel="noopener">live-proof.json</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

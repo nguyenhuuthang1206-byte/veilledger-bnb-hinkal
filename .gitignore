@@ -1,0 +1,5 @@
+node_modules/
+.tmp_*
+*.log
+video_tmp/
+qa_shots/

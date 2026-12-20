@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-label="VeilLedger Logo">
+  <rect width="128" height="128" rx="22" fill="#1F1E1D"/>
+  <path d="M64 20 L102 36 V66 C102 89 85 103 64 110 C43 103 26 89 26 66 V36 Z" fill="none" stroke="#F3F0EA" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M44 50 L64 84 L84 50" fill="none" stroke="#B5562F" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="42" y1="92" x2="86" y2="92" stroke="#D8D4CC" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="64" cy="37" r="4" fill="#B5562F"/>
+</svg>

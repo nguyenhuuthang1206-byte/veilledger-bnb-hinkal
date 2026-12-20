@@ -1,0 +1,15 @@
+{
+  "name": "veilledger-bnb-hinkal",
+  "version": "1.0.0",
+  "description": "Policy-gated confidential treasury and AI agent settlement desk for BNB Chain powered by Hinkal Protocol and @hinkal/mcp.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "verify:live": "node src/mcp-probe.mjs",
+    "policy:check": "node src/policy-cli.mjs"
+  },
+  "dependencies": {
+    "@hinkal/mcp": "0.0.8"
+  },
+  "license": "MIT"
+}

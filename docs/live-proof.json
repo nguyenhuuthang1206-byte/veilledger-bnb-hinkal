@@ -1,0 +1,85 @@
+{
+  "verifiedAt": "2026-12-20T14:55:39.841Z",
+  "chainId": 56,
+  "rpcEndpoint": "https://bsc-dataseed.binance.org/",
+  "blockNumber": 140468632,
+  "gasPriceGwei": 0.05,
+  "mcp": {
+    "package": "@hinkal/mcp",
+    "version": "0.0.8",
+    "toolCount": 36,
+    "pingStatus": "success",
+    "pingMessage": "hinkal api is on",
+    "coreShieldedTools": [
+      "deposit",
+      "withdraw",
+      "deposit_for_other",
+      "private_transfer",
+      "private_send",
+      "private_swap",
+      "estimate_fee",
+      "initiate_x402_request",
+      "complete_x402_request"
+    ]
+  },
+  "contracts": [
+    {
+      "name": "Hinkal.sol",
+      "role": "Core Shielded Pool & Groth16 Verifier",
+      "address": "0x7cb60446d7635C68EDf1c568cac74A1f98c1Cfa4",
+      "byteLength": 22454,
+      "verified": true,
+      "bscscanUrl": "https://bscscan.com/address/0x7cb60446d7635C68EDf1c568cac74A1f98c1Cfa4"
+    },
+    {
+      "name": "HinkalHelper.sol",
+      "role": "Relayer & Access Screening Helper",
+      "address": "0x22EC8949E47795E01A8e42D60f7681075071fD95",
+      "byteLength": 14428,
+      "verified": true,
+      "bscscanUrl": "https://bscscan.com/address/0x22EC8949E47795E01A8e42D60f7681075071fD95"
+    },
+    {
+      "name": "HinkalWrapper.sol",
+      "role": "Shielded DeFi Action Wrapper",
+      "address": "0x0fAb8C78cC588D2dc2B96971685747FC980c08fb",
+      "byteLength": 5611,
+      "verified": true,
+      "bscscanUrl": "https://bscscan.com/address/0x0fAb8C78cC588D2dc2B96971685747FC980c08fb"
+    },
+    {
+      "name": "HinkalWallet.sol",
+      "role": "Shielded Smart Wallet Entry",
+      "address": "0xb34e79F356aBd059DF1B1ef0A136Db65f6659e49",
+      "byteLength": 3589,
+      "verified": true,
+      "bscscanUrl": "https://bscscan.com/address/0xb34e79F356aBd059DF1B1ef0A136Db65f6659e49"
+    }
+  ],
+  "tokens": [
+    {
+      "symbol": "USDT",
+      "address": "0x55d398326f99059fF775485246999027B3197955",
+      "byteLength": 4413,
+      "verified": true
+    },
+    {
+      "symbol": "USDC",
+      "address": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+      "byteLength": 1596,
+      "verified": true
+    },
+    {
+      "symbol": "WBNB",
+      "address": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
+      "byteLength": 3124,
+      "verified": true
+    },
+    {
+      "symbol": "FDUSD",
+      "address": "0xc5f0f7b66764F6ec8C8Dff7BA683102295E16409",
+      "byteLength": 2104,
+      "verified": true
+    }
+  ]
+}
