@@ -5,8 +5,8 @@
   --border: #D8D4CC;
   --text: #1F1E1D;
   --text-muted: #5C574F;
-  --accent: #B5562F;
-  --accent-hover: #9A4624;
+  --accent: #933E1C;
+  --accent-hover: #7A3216;
   --pass: #2A7349;
   --pass-bg: #E6F2EB;
   --review: #8F5E12;
@@ -41,7 +41,8 @@ html, body {
 
 a {
   color: var(--accent);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 a:hover {
