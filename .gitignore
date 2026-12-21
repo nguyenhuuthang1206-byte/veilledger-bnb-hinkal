@@ -1,5 +1,11 @@
 node_modules/
+artifacts/
+.env
+.env.*
 .tmp_*
 *.log
 video_tmp/
 qa_shots/
+veilledger-demo-1080p.mp4
+manifest.json
+SUBMISSION_COPY.md

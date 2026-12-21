@@ -62,7 +62,17 @@ npm run policy:check -- --action deposit --token USDT --amount 500
 - `npm run verify:live`: spawns `@hinkal/mcp@0.0.8` over stdio, checks all 36 tools + `ping`, queries BSC Mainnet RPC for live block, gas price, and bytecode of all 4 Hinkal contracts, and refreshes `docs/live-proof.json`.
 - `npm run policy:check`: evaluates a proposed transaction from the command line and exits with code `0` (`PASS`/`REVIEW`) or `2` (`BLOCKED`).
 
-## Current Scope & Trade-Offs
+## Threat Model & Real vs. Simulated Scope
+
+See [THREAT_MODEL.md](./THREAT_MODEL.md) for prompt-injection spend-cap defenses, dual-approval enforcement, and mainnet boundaries.
+
+| Component | Status | Verification |
+| --- | --- | --- |
+| Live BSC Mainnet (`chainId 56`) verification of 4 Hinkal contracts (`Hinkal.sol` + Helper/Wrapper/Wallet) | **Live RPC** | `docs/live-proof.json` & `npm run verify:live` |
+| `@hinkal/mcp@0.0.8` stdio JSON-RPC probe (36 tools + `ping`) | **Live SDK** | `src/mcp-probe.mjs` |
+| Policy Gate (`docs/engine.mjs`, `src/policy-cli.mjs`) & SHA-256 selective-disclosure receipts | **Real** | `tests/engine.test.mjs` |
+| `contracts/VeilLedgerPolicyAnchor.sol` (blocks `BLOCKED` orders, enforces non-self co-signer on `REVIEW`) | **Compiled & ABI-tested** (`solc 0.8.24`, 0 warnings) | `npm run compile`, `npm run estimate:gas`, `tests/anchorContract.test.mjs` |
+| Live Hinkal Mainnet shielded tx (`deposit` / `private_transfer` / `withdraw`) | **Pending operator mainnet funding** | Track requires BSC Mainnet (`chainId 56`) gas + Access Token screening; intentionally not simulated |
 
 - **Non-custodial browser workbench:** The static GitHub Pages frontend never touches private keys or seed phrases; it validates policy, verifies BSC contracts live via RPC, and emits exact `@hinkal/mcp` payloads for local agent execution.
 - **Local clock sensitivity on enclave attestation:** During live stdio testing of `@hinkal/mcp@0.0.8`, `ping` succeeds immediately while enclave JWT attestation checks strict system clock alignment (`nbf`/`exp`). Operators running `@hinkal/mcp` locally should keep NTP sync enabled.
