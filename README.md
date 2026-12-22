@@ -28,6 +28,7 @@ Verified live via `eth_getCode` on BNB Smart Chain Mainnet (block `#140,468,632`
 | `HinkalHelper.sol` | Relayer & Access Screening Helper | `0x22EC8949E47795E01A8e42D60f7681075071fD95` | 14,428 B |
 | `HinkalWrapper.sol` | Shielded DeFi Action Wrapper | `0x0fAb8C78cC588D2dc2B96971685747FC980c08fb` | 5,611 B |
 | `HinkalWallet.sol` | Shielded Smart Wallet Entry | `0xb34e79F356aBd059DF1B1ef0A136Db65f6659e49` | 3,589 B |
+| `VeilLedgerPolicyAnchor.sol` | **VeilLedger Mainnet Policy & Audit Anchor (Verified)** | [`0x406E5Dc2D39261e040B443D8677C90c99fDB991C`](https://bscscan.com/address/0x406E5Dc2D39261e040B443D8677C90c99fDB991C) ([Sourcify `exact_match`](https://repo.sourcify.dev/56/0x406E5Dc2D39261e040B443D8677C90c99fDB991C)) | 1,954 B |
 
 ## Architecture
 
@@ -71,8 +72,9 @@ See [THREAT_MODEL.md](./THREAT_MODEL.md) for prompt-injection spend-cap defenses
 | Live BSC Mainnet (`chainId 56`) verification of 4 Hinkal contracts (`Hinkal.sol` + Helper/Wrapper/Wallet) | **Live RPC** | `docs/live-proof.json` & `npm run verify:live` |
 | `@hinkal/mcp@0.0.8` stdio JSON-RPC probe (36 tools + `ping`) | **Live SDK** | `src/mcp-probe.mjs` |
 | Policy Gate (`docs/engine.mjs`, `src/policy-cli.mjs`) & SHA-256 selective-disclosure receipts | **Real** | `tests/engine.test.mjs` |
-| `contracts/VeilLedgerPolicyAnchor.sol` (blocks `BLOCKED` orders, enforces non-self co-signer on `REVIEW`) | **Compiled & ABI-tested** (`solc 0.8.24`, 0 warnings) | `npm run compile`, `npm run estimate:gas`, `tests/anchorContract.test.mjs` |
-| Live Hinkal Mainnet shielded tx (`deposit` / `private_transfer` / `withdraw`) | **Pending operator mainnet funding** | Track requires BSC Mainnet (`chainId 56`) gas + Access Token screening; intentionally not simulated |
+| `contracts/VeilLedgerPolicyAnchor.sol` (blocks `BLOCKED` orders, enforces non-self co-signer on `REVIEW`) | **Live & Verified on BSC Mainnet (`chainId 56`)** (`solc 0.8.24`, `exact_match` on Sourcify) | [`0x406E5Dc2...991C`](https://bscscan.com/address/0x406E5Dc2D39261e040B443D8677C90c99fDB991C) ([Deploy Tx](https://bscscan.com/tx/0x3658a638e458a81f254794f63c1ac9f2bddbde01b9aa2f988630a2e4826000c9), Block `#140,854,652`, [`deployments/bsc-mainnet.json`](deployments/bsc-mainnet.json)) |
+| BSC Mainnet (`chainId 56`) E2E flow (`PASS` + `REVIEW` anchoring, 3 negative checks: `BLOCKED`, tampered commitment, self-approval) | **Live On-Chain** | [PASS Tx](https://bscscan.com/tx/0x62988a614fc964c92af4afc37c2b3836bb399ad322c74b566007534e853c3745) (Block `#140,854,659`), [REVIEW Tx](https://bscscan.com/tx/0x9ca83025a4499170eb7540883ce2a264442521db2b1118e60710726f5dea088e) (Block `#140,854,664`) |
+| Live Hinkal shielded pool tx (`deposit` / `private_transfer` / `withdraw`) | **Operator enclave boundary** | Requires Hinkal Access Token screening + funded enclave wallet via `@hinkal/mcp` |
 
 - **Non-custodial browser workbench:** The static GitHub Pages frontend never touches private keys or seed phrases; it validates policy, verifies BSC contracts live via RPC, and emits exact `@hinkal/mcp` payloads for local agent execution.
 - **Local clock sensitivity on enclave attestation:** During live stdio testing of `@hinkal/mcp@0.0.8`, `ping` succeeds immediately while enclave JWT attestation checks strict system clock alignment (`nbf`/`exp`). Operators running `@hinkal/mcp` locally should keep NTP sync enabled.

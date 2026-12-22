@@ -6,6 +6,8 @@
   "scripts": {
     "compile": "node scripts/compile-anchor.mjs",
     "estimate:gas": "node scripts/estimate-gas.mjs",
+    "deploy:mainnet": "node scripts/deploy-bsc-mainnet.mjs",
+    "e2e:mainnet": "node scripts/e2e-bsc-mainnet.mjs",
     "test": "node --test tests/*.test.mjs",
     "verify:live": "node src/mcp-probe.mjs",
     "policy:check": "node src/policy-cli.mjs"
